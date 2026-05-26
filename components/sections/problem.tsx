@@ -1,6 +1,7 @@
 import { CountUp } from "@/components/count-up";
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
+import type { Dictionary } from "@/lib/i18n/types";
 
 const PEN = "#B2342A";
 const PEN_FILL = "rgba(178, 52, 42, 0.05)";
@@ -115,47 +116,24 @@ function IconHealthCard() {
   );
 }
 
-const ITEMS = [
-  {
-    idx: "01",
-    title: "Doppelte Versicherungsdeckung.",
-    body: "Hausrat, Haftpflicht und Zusatzversicherungen überschneiden sich in 6 von 10 Mandaten.",
-    value: 712,
-    unit: "/Jahr",
-    icon: <IconStackedDocs />,
-    tilt: "-rotate-[5deg]",
-  },
-  {
-    idx: "02",
-    title: "Säule 3a auf dem Sparkonto.",
-    body: "Nach 30 Jahren ein sechsstelliger Unterschied, verglichen mit einem 3a-Depot.",
-    value: 184500,
-    unit: null,
-    icon: <IconCoinJar />,
-    tilt: "rotate-[4deg]",
-  },
-  {
-    idx: "03",
-    title: "Krankenkasse ungeprüft.",
-    body: "Nur 18 % vergleichen jährlich. Bei gleicher Deckung spart eine Optimierung:",
-    value: 1420,
-    unit: "/Jahr",
-    icon: <IconHealthCard />,
-    tilt: "-rotate-[3deg]",
-  },
+const STATIC = [
+  { idx: "01", value: 712, icon: <IconStackedDocs />, tilt: "-rotate-[5deg]" },
+  { idx: "02", value: 184500, icon: <IconCoinJar />, tilt: "rotate-[4deg]" },
+  { idx: "03", value: 1420, icon: <IconHealthCard />, tilt: "-rotate-[3deg]" },
 ];
 
-export function Problem() {
+export function Problem({ t }: { t: Dictionary["problem"] }) {
+  const items = STATIC.map((s, i) => ({ ...s, ...t.items[i] }));
   return (
     <section
       id="problem"
       className="relative py-[clamp(72px,10vw,140px)]"
     >
       <div className="wrap">
-        <SectionHead index="01" kicker="Wo Geld verloren geht">
-          <span className="block text-ink-muted">Doppelt versichert.</span>
-          <span className="block text-ink-2">Falsch angelegt.</span>
-          <em className="block italic text-green">Zu teuer abgesichert.</em>
+        <SectionHead index="01" kicker={t.kicker}>
+          <span className="block text-ink-muted">{t.head.line1}</span>
+          <span className="block text-ink-2">{t.head.line2}</span>
+          <em className="block italic text-green">{t.head.line3}</em>
         </SectionHead>
 
         <div className="grid grid-cols-12 gap-6">
@@ -164,10 +142,8 @@ export function Problem() {
               as="p"
               className="font-serif text-[clamp(20px,2vw,28px)] font-light leading-[1.32] tracking-[-0.005em] text-ink-2"
             >
-              Schweizer Familien zahlen im Schnitt für Versicherungen, die
-              sie doppelt haben, und sparen in der Säule 3a auf Konten, die
-              seit Jahren{" "}
-              <em className="italic text-green">real an Wert verlieren.</em>
+              {t.lead.pre}
+              <em className="italic text-green">{t.lead.em}</em>
             </Reveal>
 
             <Reveal
@@ -230,13 +206,13 @@ export function Problem() {
                 />
               </svg>
               <p className="font-serif text-[clamp(22px,2.4vw,32px)] italic font-light leading-[1.2] tracking-[-0.01em] text-ink">
-                Ich mache sichtbar, was bisher unsichtbar war.
+                {t.quote}
               </p>
             </Reveal>
           </div>
 
           <div className="col-span-12 flex flex-col md:col-span-6 md:col-start-7">
-            {ITEMS.map((item, i) => (
+            {items.map((item, i) => (
               <Reveal
                 key={item.idx}
                 delay={0.08 * i}

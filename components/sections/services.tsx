@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
+import type { Dictionary } from "@/lib/i18n/types";
 
 const PEN = "#B2342A";
 const PEN_FILL = "rgba(178, 52, 42, 0.05)";
@@ -135,42 +136,15 @@ function IconGrowth() {
   );
 }
 
-const SERVICES = [
-  {
-    tag: "Sparen",
-    titleStart: "Budget & ",
-    titleEm: "Sparplan",
-    body: "Fixkosten analysiert, stille Abos sichtbar, ein Plan, der zu Ihrem Leben passt.",
-    icon: <IconBars />,
-    tilt: "-rotate-[6deg]",
-  },
-  {
-    tag: "Versicherung",
-    titleStart: "Versicherungs-",
-    titleEm: "Check",
-    body: "Alle Policen geprüft, Doppeldeckung raus, Vergleichsofferten geholt.",
-    icon: <IconShield />,
-    tilt: "rotate-[5deg]",
-  },
-  {
-    tag: "Vorsorge",
-    titleStart: "Säule 3a & ",
-    titleEm: "Pensionskasse",
-    body: "3a-Anbieter verglichen, BVG-Auszug geprüft, Steuerwirkung simuliert.",
-    icon: <IconColumn />,
-    tilt: "-rotate-[4deg]",
-  },
-  {
-    tag: "Aufbau",
-    titleStart: "Vermögens-",
-    titleEm: "aufbau",
-    body: "Vom ersten ETF-Sparplan zur diversifizierten Allokation. Ohne Provision.",
-    icon: <IconGrowth />,
-    tilt: "rotate-[7deg]",
-  },
+const STATIC = [
+  { icon: <IconBars />, tilt: "-rotate-[6deg]" },
+  { icon: <IconShield />, tilt: "rotate-[5deg]" },
+  { icon: <IconColumn />, tilt: "-rotate-[4deg]" },
+  { icon: <IconGrowth />, tilt: "rotate-[7deg]" },
 ];
 
-export function Services() {
+export function Services({ t }: { t: Dictionary["services"] }) {
+  const services = STATIC.map((s, i) => ({ ...s, ...t.items[i] }));
   return (
     <section
       id="leistungen"
@@ -180,14 +154,15 @@ export function Services() {
       <span className="deckle-bottom" aria-hidden="true" />
 
       <div className="wrap">
-        <SectionHead index="02" kicker="Leistungen">
-          Vier Bereiche, ein Auftrag:
+        <SectionHead index="02" kicker={t.kicker}>
+          {t.head.pre}
           <br />
-          <em className="italic text-green">Klarheit</em> über Ihre Finanzen.
+          <em className="italic text-green">{t.head.em}</em>
+          {t.head.post}
         </SectionHead>
 
         <div className="grid grid-cols-12 border-t border-l border-line">
-          {SERVICES.map((s, i) => (
+          {services.map((s, i) => (
             <Reveal
               key={s.tag}
               delay={0.08 * i}
@@ -222,7 +197,7 @@ export function Services() {
             href="#kontakt"
             className="inline-flex items-center gap-2.5 border border-ink bg-ink px-6 py-4 text-[13.5px] text-bone transition-colors hover:bg-green-deep hover:border-green-deep"
           >
-            Termin vereinbaren
+            {t.cta}
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
           </Link>
         </Reveal>

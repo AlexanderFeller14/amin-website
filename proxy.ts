@@ -1,0 +1,56 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { locales, defaultLocale, type Locale } from "@/lib/i18n/config";
+
+const COOKIE = "NEXT_LOCALE";
+
+// Pick the best locale from the cookie, then the Accept-Language header,
+// falling back to the default. Kept dependency-free on purpose.
+function resolveLocale(request: NextRequest): Locale {
+  const cookie = request.cookies.get(COOKIE)?.value;
+  if (cookie && (locales as readonly string[]).includes(cookie)) {
+    return cookie as Locale;
+  }
+
+  const header = request.headers.get("accept-language");
+  if (header) {
+    const wanted = header
+      .split(",")
+      .map((part) => {
+        const [tag, q] = part.trim().split(";q=");
+        return { tag: tag.toLowerCase(), q: q ? Number(q) : 1 };
+      })
+      .sort((a, b) => b.q - a.q);
+
+    for (const { tag } of wanted) {
+      const base = tag.split("-")[0];
+      const match = locales.find((l) => l === base);
+      if (match) return match;
+    }
+  }
+
+  return defaultLocale;
+}
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  const hasLocale = locales.some(
+    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
+  );
+  if (hasLocale) return;
+
+  const locale = resolveLocale(request);
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+
+  const response = NextResponse.redirect(url);
+  response.cookies.set(COOKIE, locale, { path: "/", maxAge: 60 * 60 * 24 * 365 });
+  return response;
+}
+
+export const config = {
+  // Run on everything except Next internals, the API, and files with an extension
+  // (portrait.jpeg, favicon.ico, robots.txt, ...).
+  matcher: ["/((?!_next/static|_next/image|api|.*\\..*).*)"],
+};

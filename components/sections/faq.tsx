@@ -4,31 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
 import { useEffect, useRef } from "react";
+import type { Dictionary } from "@/lib/i18n/types";
 
-const QA = [
-  {
-    q: "Was kostet die Beratung?",
-    a: "Das Erstgespräch ist kostenlos. Lösungen werden über die Anbieter finanziert, in der Regel ohne direkte Honorare. Separat beauftragte Analysen werden vorab schriftlich vereinbart.",
-  },
-  {
-    q: "Wo findet die Beratung statt?",
-    a: "Im Büro an der Bernstrasse 162 in Zollikofen, bei Ihnen vor Ort, oder per Videocall. Sie wählen, was am besten passt.",
-  },
-  {
-    q: "Welche Versicherungen prüfe ich?",
-    a: "Krankenkasse, Haftpflicht, Hausrat, Leben und Risikoleben, Erwerbs- und Berufsunfähigkeit, Motorfahrzeug, Rechtsschutz, Pensionskasse. Bei Selbständigen zusätzlich BVG, UVG und Krankentaggeld.",
-  },
-  {
-    q: "Wie lange dauert eine Beratung?",
-    a: "Erstgespräch bis Empfehlung: 4–6 Wochen. Umsetzung weitere 4–12 Wochen, je nach Vertrag. Statusbericht jederzeit.",
-  },
-  {
-    q: "Wer sieht meine Daten?",
-    a: "Vertraulich, nur für die Beratung verwendet. Verarbeitung nach Schweizer Datenschutzgesetz. Auf Wunsch Löschung nach Mandatsende, schriftlich bestätigt.",
-  },
-];
-
-export function Faq() {
+export function Faq({ t }: { t: Dictionary["faq"] }) {
   const listRef = useRef<HTMLDivElement>(null);
 
   // accordion behavior, open only one at a time
@@ -53,9 +31,10 @@ export function Faq() {
   return (
     <section id="faq" className="relative py-[clamp(72px,10vw,140px)]">
       <div className="wrap">
-        <SectionHead index="06" kicker="Häufige Fragen">
-          Was Sie vor dem Erstgespräch{" "}
-          <em className="italic text-green">noch wissen</em> sollten.
+        <SectionHead index="06" kicker={t.kicker}>
+          {t.head.pre}
+          <em className="italic text-green">{t.head.em}</em>
+          {t.head.post}
         </SectionHead>
 
         <div className="grid grid-cols-12 gap-6">
@@ -85,24 +64,22 @@ export function Faq() {
             </svg>
             <div>
               <p className="max-w-[30ch] font-serif text-[clamp(19px,1.8vw,26px)] font-light leading-[1.3] tracking-[-0.005em] text-ink-2">
-                Wenn Ihre Frage nicht dabei ist, schreiben Sie mir.{" "}
-                <em className="italic text-green">
-                  Ich antworte persönlich,
-                </em>{" "}
-                meist am gleichen Tag.
+                {t.sidebar.pre}
+                <em className="italic text-green">{t.sidebar.em}</em>
+                {t.sidebar.post}
               </p>
               <a
                 href="mailto:amin.barraza@swisslife-select.ch"
                 className="mt-5 inline-flex w-fit items-center gap-2 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:text-green-deep md:mt-6"
               >
-                Direkter Draht per E-Mail
+                {t.emailLabel}
                 <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
               </a>
             </div>
           </Reveal>
 
           <div ref={listRef} className="col-span-12 md:col-span-7 md:col-start-6">
-            {QA.map((item, i) => (
+            {t.items.map((item, i) => (
               <Reveal key={item.q} delay={0.04 * i}>
                 <details
                   className="group border-t border-line py-6 last:border-b"
@@ -110,7 +87,7 @@ export function Faq() {
                 >
                   <summary className="grid cursor-pointer list-none grid-cols-[32px_1fr_24px] items-baseline gap-3.5 md:grid-cols-[48px_1fr_32px] md:gap-4 [&::-webkit-details-marker]:hidden">
                     <span className="text-[11px] uppercase tracking-[0.1em] text-ink-muted">
-                      Q · {String(i + 1).padStart(2, "0")}
+                      {t.qLabel} · {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="font-serif text-[clamp(19px,1.6vw,24px)] font-normal leading-[1.28] tracking-[-0.008em] text-ink">
                       {item.q}
