@@ -1,44 +1,16 @@
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
 import { Avatar } from "@/components/avatar";
+import type { Dictionary } from "@/lib/i18n/types";
 
-const TESTIS = [
-  {
-    quote:
-      "Wir dachten, wir hätten alles im Griff. Der Check zeigte drei Policen mit fast identischer Deckung. In Ruhe erklärt, was bleibt und was geht.",
-    name: "Andrea Keller & Familie",
-    meta: ["Lehrerin, 42 · Winterthur", "Mandat seit 2023"],
-    saved: "CHF 3’180",
-    savedLbl: "jährlich gespart",
-    initials: "AK",
-    tone: "green" as const,
-    tilt: "rotate-[-0.4deg]",
-  },
-  {
-    quote:
-      "Mit dem ersten Vollzeit-Job: keine Ahnung von 3a oder ETFs. In 90 Minuten alles erklärt. Heute spare ich strukturiert. Und verstehe wofür.",
-    name: "Tobias Schmid",
-    meta: ["UX Engineer, 29 · Zürich", "Mandat seit 2024"],
-    saved: "+CHF 9’600",
-    savedLbl: "Vermögen p.a.",
-    initials: "TS",
-    tone: "warm" as const,
-    tilt: "rotate-[0.3deg]",
-  },
-  {
-    quote:
-      "Vor der Pensionierung die Angst, etwas zu übersehen. Der Bericht war ehrlich, auch dort, wo wir gut aufgestellt sind. Das schafft Vertrauen, das wir bei der Bank vermisst haben.",
-    name: "Heinz & Mira Hofmann",
-    meta: ["Architekt & Pflegefachfrau, 58/56 · Bern", "Mandat seit 2022"],
-    saved: "CHF 41’200",
-    savedLbl: "Steuern eingespart (PK-Einkauf)",
-    initials: "HM",
-    tone: "ink" as const,
-    tilt: "rotate-[-0.2deg]",
-  },
+const STATIC = [
+  { initials: "AK", tone: "green" as const, tilt: "rotate-[-0.4deg]" },
+  { initials: "TS", tone: "warm" as const, tilt: "rotate-[0.3deg]" },
+  { initials: "HM", tone: "ink" as const, tilt: "rotate-[-0.2deg]" },
 ];
 
-export function Testimonials() {
+export function Testimonials({ t }: { t: Dictionary["testimonials"] }) {
+  const testis = STATIC.map((s, i) => ({ ...s, ...t.items[i] }));
   return (
     <section
       id="stimmen"
@@ -48,18 +20,19 @@ export function Testimonials() {
       <span className="deckle-bottom" aria-hidden="true" />
 
       <div className="wrap">
-        <SectionHead index="05" kicker="Kundenstimmen">
-          Was Mandantinnen und Mandanten nach{" "}
-          <em className="italic text-green">einem Jahr</em> berichten.
+        <SectionHead index="05" kicker={t.kicker}>
+          {t.head.pre}
+          <em className="italic text-green">{t.head.em}</em>
+          {t.head.post}
         </SectionHead>
 
         <div className="grid grid-cols-12 gap-6">
-          {TESTIS.map((t, i) => (
+          {testis.map((item, i) => (
             <Reveal
-              key={t.name}
+              key={item.name}
               delay={0.1 * i}
               as="article"
-              className={`col-span-12 flex min-h-[380px] flex-col gap-6 border border-line bg-paper px-8 pb-7 pt-9 shadow-[0_1px_0_rgba(26,23,15,.05),0_12px_32px_-22px_rgba(26,23,15,.35)] sm:col-span-6 lg:col-span-4 ${t.tilt}`}
+              className={`col-span-12 flex min-h-[380px] flex-col gap-6 border border-line bg-paper px-8 pb-7 pt-9 shadow-[0_1px_0_rgba(26,23,15,.05),0_12px_32px_-22px_rgba(26,23,15,.35)] sm:col-span-6 lg:col-span-4 ${item.tilt}`}
             >
               <p className="relative font-serif text-[clamp(20px,1.6vw,26px)] font-light italic leading-[1.32] tracking-[-0.008em] text-ink">
                 <span
@@ -68,16 +41,16 @@ export function Testimonials() {
                 >
                   &ldquo;
                 </span>
-                {t.quote}
+                {item.quote}
               </p>
 
               <div className="mt-auto flex items-end justify-between gap-3 border-t border-line-soft pt-4">
                 <div className="flex items-center gap-3.5">
-                  <Avatar initials={t.initials} tone={t.tone} />
+                  <Avatar initials={item.initials} tone={item.tone} />
                   <div>
-                    <div className="text-[14px] font-medium">{t.name}</div>
+                    <div className="text-[14px] font-medium">{item.name}</div>
                     <div className="mt-1 text-[10.5px] uppercase tracking-[0.08em] leading-[1.5] text-ink-muted">
-                      {t.meta.map((m, j) => (
+                      {item.meta.map((m, j) => (
                         <div key={j}>{m}</div>
                       ))}
                     </div>
@@ -85,10 +58,10 @@ export function Testimonials() {
                 </div>
                 <div className="text-right">
                   <div className="font-serif text-[24px] font-light italic leading-none tracking-[-0.01em] tabular text-green">
-                    {t.saved}
+                    {item.saved}
                   </div>
                   <div className="mt-1 text-[9.5px] font-medium uppercase tracking-[0.1em] text-ink-muted">
-                    {t.savedLbl}
+                    {item.savedLbl}
                   </div>
                 </div>
               </div>

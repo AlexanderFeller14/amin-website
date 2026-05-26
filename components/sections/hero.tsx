@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
+import type { Dictionary } from "@/lib/i18n/types";
 
-const TITLE_LINES = [
-  <>Klarheit über</>,
-  (
-    <>
-      Ihre <span className="pen-mark">Finanzen.</span>
-    </>
-  ),
-];
-
-export function Hero() {
+export function Hero({ t }: { t: Dictionary["hero"] }) {
   const reduce = useReducedMotion();
+
+  const titleLines = [
+    <>{t.titleLine1}</>,
+    (
+      <>
+        {t.titleLine2Pre}
+        <span className="pen-mark">{t.titleLine2Mark}</span>
+      </>
+    ),
+  ];
 
   return (
     <section className="relative pt-[clamp(28px,3.5vw,56px)] pb-[clamp(40px,5vw,80px)]">
@@ -24,11 +26,14 @@ export function Hero() {
           <div className="mb-3 flex items-center gap-3 pl-[clamp(8px,2vw,24px)]">
             <span className="h-[2px] w-[18px] bg-pen-red" aria-hidden="true" />
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-ink-2">
-              <span>Vorsorge</span>
-              <span aria-hidden="true" className="text-ink-muted-2">·</span>
-              <span>Versicherung</span>
-              <span aria-hidden="true" className="text-ink-muted-2">·</span>
-              <span>Vermögen</span>
+              {t.badge.map((item, i) => (
+                <span key={item} className="flex items-baseline gap-x-3">
+                  {i > 0 && (
+                    <span aria-hidden="true" className="text-ink-muted-2">·</span>
+                  )}
+                  <span>{item}</span>
+                </span>
+              ))}
             </div>
           </div>
 
@@ -37,20 +42,22 @@ export function Hero() {
             {/* stamp top-right, hidden on mobile (no room) */}
             <div className="pointer-events-none absolute right-[clamp(20px,5vw,80px)] top-[clamp(20px,3vw,40px)] z-[3] hidden md:block">
               <div className="stempel">
-                <span>Erstgespräch</span>
-                <span>kostenlos</span>
+                <span>{t.stamp[0]}</span>
+                <span>{t.stamp[1]}</span>
               </div>
             </div>
 
             {/* dossier kopfzeile: metadata, wraps on narrow screens */}
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-4 text-[10.5px] uppercase tracking-[0.18em] text-ink-muted md:pr-[180px]">
               <span className="font-semibold tracking-[0.22em] text-ink-2">
-                Persönliche Finanzberatung
+                {t.metaStrong}
               </span>
-              <span aria-hidden="true" className="text-ink-muted-2">·</span>
-              <span>Büro Zollikofen</span>
-              <span aria-hidden="true" className="text-ink-muted-2">·</span>
-              <span>Termin vor Ort möglich</span>
+              {t.metaItems.map((item) => (
+                <span key={item} className="flex items-baseline gap-x-3">
+                  <span aria-hidden="true" className="text-ink-muted-2">·</span>
+                  <span>{item}</span>
+                </span>
+              ))}
             </div>
 
             <div className="relative mt-[clamp(36px,5vw,72px)] grid grid-cols-12 gap-x-[clamp(20px,4vw,56px)] gap-y-10">
@@ -93,13 +100,13 @@ export function Hero() {
 
                   <figcaption className="mt-4 flex flex-col gap-0.5 pl-1">
                     <span className="text-[10.5px] uppercase tracking-[0.18em] text-ink-muted">
-                      Berater
+                      {t.advisorLabel}
                     </span>
                     <span className="font-serif text-[17px] leading-tight text-ink">
                       Amin Barraza
                     </span>
                     <span className="text-[12.5px] text-ink-muted">
-                      Beratung in Zollikofen oder vor Ort
+                      {t.advisorPlace}
                     </span>
                   </figcaption>
                 </div>
@@ -107,7 +114,7 @@ export function Hero() {
 
               {/* TITLE: mobile order 1, desktop placed in right column row 1 */}
               <h1 className="order-1 col-span-12 font-serif text-[clamp(40px,7.2vw,108px)] font-light leading-[0.98] tracking-[-0.022em] text-ink md:order-none md:col-span-8 md:col-start-5 md:row-start-1">
-                {TITLE_LINES.map((line, i) => (
+                {titleLines.map((line, i) => (
                   <span
                     key={i}
                     className="block overflow-hidden pb-[0.08em]"
@@ -132,10 +139,7 @@ export function Hero() {
               <div className="order-3 col-span-12 md:order-none md:col-span-8 md:col-start-5 md:row-start-2">
                 <div className="mt-[clamp(0px,2vw,16px)] grid grid-cols-12 gap-6 border-t border-line pt-7">
                   <p className="col-span-12 max-w-[44ch] font-serif text-[clamp(17px,1.55vw,21px)] font-light leading-[1.45] tracking-[-0.005em] text-ink-2 md:col-span-7">
-                    Persönliche Beratung für Vorsorge, Versicherung und
-                    Vermögen, vom ersten Sparplan bis zur Pensionierung. Ich
-                    sortiere, was vorhanden ist, schliesse Lücken, und Sie
-                    behalten den Überblick.
+                    {t.lead}
                   </p>
 
                   <div className="col-span-12 flex flex-col items-start gap-4 md:col-span-5">
@@ -144,13 +148,13 @@ export function Hero() {
                         href="#leistungen"
                         className="inline-flex items-center gap-2.5 border border-ink px-5 py-3.5 text-[13.5px] text-ink transition-colors hover:bg-ink hover:text-bone"
                       >
-                        Leistungen ansehen
+                        {t.ctaServices}
                       </Link>
                       <Link
                         href="#kontakt"
                         className="inline-flex items-center gap-2.5 border border-ink bg-ink px-5 py-3.5 text-[13.5px] text-bone transition-colors hover:bg-green-deep hover:border-green-deep"
                       >
-                        Erstgespräch buchen
+                        {t.ctaBook}
                         <ArrowRight
                           className="h-3.5 w-3.5"
                           strokeWidth={1.5}
@@ -178,9 +182,9 @@ export function Hero() {
                         />
                       </svg>
                       <p className="margin-note text-[26px] -rotate-[3deg]">
-                        45 Min.,
+                        {t.noteLine1}
                         <br />
-                        kostenlos &amp; unverbindlich.
+                        {t.noteLine2}
                       </p>
                     </div>
                   </div>
@@ -189,7 +193,7 @@ export function Hero() {
                 {/* signature row at the bottom of the sheet */}
                 <div className="mt-[clamp(40px,5vw,72px)] flex items-end justify-between gap-6 border-t border-line pt-6">
                   <span className="text-[10.5px] uppercase tracking-[0.18em] text-ink-muted">
-                    Ihr Berater
+                    {t.yourAdvisor}
                   </span>
                   <div className="flex flex-col items-end gap-1">
                     {/* signature placeholder, to be replaced with real scan */}
@@ -200,7 +204,7 @@ export function Hero() {
                       Amin Barraza
                     </span>
                     <span className="text-[10px] uppercase tracking-[0.2em] text-ink-muted-2">
-                      Signatur · Platzhalter
+                      {t.signatureNote}
                     </span>
                   </div>
                 </div>

@@ -1,47 +1,25 @@
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
+import type { Dictionary } from "@/lib/i18n/types";
 
-const STEPS = [
-  {
-    n: "01",
-    title: "Erstgespräch",
-    body: "Ich höre zu. Ziele, Sorgen, Situation. Kein Verkauf, keine Unterlagen nötig.",
-    dur: "45 Min · kostenlos · vor Ort oder online",
-  },
-  {
-    n: "02",
-    title: "Analyse",
-    body: "Sie laden Unterlagen verschlüsselt hoch. Ich prüfe jede Police, jeden Vertrag, jeden Vorsorgeauszug.",
-    dur: "10–14 Tage · CH-Datenhaltung",
-  },
-  {
-    n: "03",
-    title: "Empfehlung",
-    body: "Klarer Bericht. Was bleibt, was geht, was sich verbessert. Zahlen statt Bauchgefühl.",
-    dur: "90-Min-Termin · schriftlicher Plan",
-  },
-  {
-    n: "04",
-    title: "Umsetzung",
-    body: "Sie entscheiden, ich begleite. Kündigungen, Anträge, Anbieterwechsel: alles übernommen. Jahres-Review inklusive.",
-    dur: "Begleitung 12 Monate",
-  },
-];
+const NUMBERS = ["01", "02", "03", "04"];
 
-export function Process() {
+export function Process({ t }: { t: Dictionary["process"] }) {
+  const steps = t.steps.map((s, i) => ({ ...s, n: NUMBERS[i] }));
   return (
     <section
       id="prozess"
       className="relative bg-green-deep py-[clamp(72px,10vw,140px)] text-bone"
     >
       <div className="wrap">
-        <SectionHead index="03" kicker="Vorgehen" variant="dark">
-          Vier Schritte, vom ersten Gespräch bis zum{" "}
-          <em className="italic text-signal">messbaren Resultat.</em>
+        <SectionHead index="03" kicker={t.kicker} variant="dark">
+          {t.head.pre}
+          <em className="italic text-signal">{t.head.em}</em>
+          {t.head.post}
         </SectionHead>
 
         <div className="grid grid-cols-12 gap-6">
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <Reveal
               key={s.n}
               delay={0.08 * i}

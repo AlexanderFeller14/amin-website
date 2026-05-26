@@ -1,14 +1,3 @@
-const ITEMS = [
-  "Termin im Büro oder vor Ort",
-  "Vorsorge mit Schweizer Tradition",
-  "Erstgespräch kostenlos",
-  "Säule 3a optimieren",
-  "Pensionskasse vergleichen",
-  "Versicherungs-Check",
-  "Vermögensaufbau",
-  "Steuern planen",
-];
-
 function Item({ label }: { label: string }) {
   return (
     <span className="inline-flex items-center gap-3.5">
@@ -18,7 +7,7 @@ function Item({ label }: { label: string }) {
   );
 }
 
-export function Ticker() {
+export function Ticker({ items }: { items: string[] }) {
   return (
     <>
       <style>{`
@@ -35,7 +24,7 @@ export function Ticker() {
       `}</style>
       <div className="overflow-hidden border-y border-line bg-bone py-3.5">
         <div className="amin-ticker-track flex gap-12 whitespace-nowrap text-[11.5px] uppercase tracking-[0.12em] text-ink-2">
-          {[...ITEMS, ...ITEMS].map((label, i) => (
+          {[...items, ...items].map((label, i) => (
             <span key={i} className="inline-flex items-center gap-3.5">
               <Item label={label} />
               <span className="text-ink-muted-2">·</span>

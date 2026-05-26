@@ -1,5 +1,6 @@
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
+import type { Dictionary } from "@/lib/i18n/types";
 
 function PenCheck({ className }: { className?: string }) {
   return (
@@ -20,34 +21,20 @@ function PenCheck({ className }: { className?: string }) {
   );
 }
 
-const BENEFITS = [
-  {
-    ix: "/01",
-    title: "Persönlich, nicht delegiert.",
-    body: "Sie sprechen mit dem Berater, der Ihre Akte kennt. Antwort innerhalb 24h.",
-  },
-  {
-    ix: "/02",
-    title: "Erstgespräch kostenlos.",
-    body: "45 Minuten, bei Ihnen, im Büro oder online. Ohne Verpflichtung.",
-  },
-  {
-    ix: "/03",
-    title: "Breites Produkt-Netzwerk.",
-    body: "Zugang zu einem breiten Netzwerk Schweizer Versicherer, Banken und Vorsorge-Anbieter. Lösung passt zur Situation, nicht zum Anbieter.",
-  },
-];
+const IX = ["/01", "/02", "/03"];
 
-export function Benefits() {
+export function Benefits({ t }: { t: Dictionary["benefits"] }) {
+  const benefits = t.items.map((b, i) => ({ ...b, ix: IX[i] }));
   return (
     <section
       id="vorteile"
       className="relative py-[clamp(72px,10vw,140px)]"
     >
       <div className="wrap">
-        <SectionHead index="04" kicker="Vorteile">
-          Warum Kundinnen und Kunden mir ihre{" "}
-          <em className="italic text-green">Finanzen</em> anvertrauen.
+        <SectionHead index="04" kicker={t.kicker}>
+          {t.head.pre}
+          <em className="italic text-green">{t.head.em}</em>
+          {t.head.post}
         </SectionHead>
 
         <div className="grid grid-cols-12 gap-6">
@@ -56,9 +43,9 @@ export function Benefits() {
               as="p"
               className="font-serif text-[clamp(30px,3.2vw,46px)] font-light leading-[1.1] tracking-[-0.015em] text-ink"
             >
-              Ein Ansprechpartner.
+              {t.leadLine1}
               <br />
-              Eine Akte.
+              {t.leadLine2}
             </Reveal>
             <Reveal delay={0.1} className="mt-5 flex items-center gap-3">
               <svg
@@ -75,13 +62,13 @@ export function Benefits() {
                 />
               </svg>
               <span className="margin-note inline-block text-[clamp(26px,2.4vw,32px)] -rotate-[2deg] text-pen-red">
-                über Jahrzehnte.
+                {t.note}
               </span>
             </Reveal>
           </div>
 
           <div className="col-span-12 flex flex-col md:col-span-6 md:col-start-7">
-            {BENEFITS.map((b, i) => (
+            {benefits.map((b, i) => (
               <Reveal
                 key={b.ix}
                 delay={0.06 * i}

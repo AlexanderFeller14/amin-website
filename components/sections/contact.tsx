@@ -16,57 +16,58 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { Dictionary } from "@/lib/i18n/types";
 
-const META = [
-  {
-    lbl: "Standort",
-    val: (
-      <>
-        Bernstrasse 162
-        <br />
-        3052 Zollikofen
-        <br />
-        <span className="mt-1 inline-block text-[14px] text-bone-2">
-          oder bei Ihnen vor Ort
-        </span>
-      </>
-    ),
-  },
-  {
-    lbl: "Telefon",
-    val: (
-      <a className="hover:text-signal" href="tel:+41764674002">
-        +41&nbsp;76&nbsp;467&nbsp;40&nbsp;02
-      </a>
-    ),
-  },
-  {
-    lbl: "E-Mail",
-    val: (
-      <a
-        className="break-words hover:text-signal"
-        href="mailto:amin.barraza@swisslife-select.ch"
-      >
-        amin.barraza
-        <wbr />
-        @swisslife-select.ch
-      </a>
-    ),
-  },
-  {
-    lbl: "Sprechstunden",
-    val: (
-      <>
-        Mo–Fr · 09:00–18:00
-        <br />
-        Sa nach Vereinbarung
-      </>
-    ),
-  },
-];
-
-export function Contact() {
+export function Contact({ t }: { t: Dictionary["contact"] }) {
   const [sent, setSent] = useState(false);
+
+  const META: { lbl: string; val: React.ReactNode }[] = [
+    {
+      lbl: t.meta.locationLabel,
+      val: (
+        <>
+          Bernstrasse 162
+          <br />
+          3052 Zollikofen
+          <br />
+          <span className="mt-1 inline-block text-[14px] text-bone-2">
+            {t.meta.locationExtra}
+          </span>
+        </>
+      ),
+    },
+    {
+      lbl: t.meta.phoneLabel,
+      val: (
+        <a className="hover:text-signal" href="tel:+41764674002">
+          +41&nbsp;76&nbsp;467&nbsp;40&nbsp;02
+        </a>
+      ),
+    },
+    {
+      lbl: t.meta.emailLabel,
+      val: (
+        <a
+          className="break-words hover:text-signal"
+          href="mailto:amin.barraza@swisslife-select.ch"
+        >
+          amin.barraza
+          <wbr />
+          @swisslife-select.ch
+        </a>
+      ),
+    },
+    {
+      lbl: t.meta.hoursLabel,
+      val: (
+        <>
+          {t.meta.hoursLine1}
+          <br />
+          {t.meta.hoursLine2}
+        </>
+      ),
+    },
+  ];
 
   return (
     <section
@@ -79,10 +80,10 @@ export function Contact() {
       />
 
       <div className="wrap relative z-[2]">
-        <SectionHead index="07" kicker="Kontakt" variant="dark">
-          Reden wir.{" "}
-          <em className="italic text-signal">45 Minuten,</em> keine
-          Verpflichtung.
+        <SectionHead index="07" kicker={t.kicker} variant="dark">
+          {t.head.pre}
+          <em className="italic text-signal">{t.head.em}</em>
+          {t.head.post}
         </SectionHead>
 
         <div className="grid grid-cols-12 gap-6">
@@ -91,15 +92,14 @@ export function Contact() {
               as="p"
               className="font-serif text-[clamp(28px,3vw,42px)] font-light italic leading-[1.15] tracking-[-0.015em] text-bone"
             >
-              Ich nehme jährlich nur eine begrenzte Zahl neuer Mandate an,
-              damit jede Beratung die Tiefe bekommt, die sie verdient.
+              {t.lead}
             </Reveal>
 
             <Reveal delay={0.08}>
               <span className="signature" style={{ color: "var(--signal)" }}>
                 Amin Barraza
                 <small className="mt-2 block rotate-[3deg] font-sans text-[10px] font-medium not-italic uppercase tracking-[0.12em] text-bone-2">
-                  Persönlicher Finanzberater
+                  {t.signatureRole}
                 </small>
               </span>
             </Reveal>
@@ -136,37 +136,42 @@ export function Contact() {
             >
               <div className="flex items-baseline justify-between border-b border-line pb-4">
                 <span className="font-serif text-[22px] font-normal tracking-[-0.005em]">
-                  Erstgespräch anfragen
+                  {t.form.title}
                 </span>
                 <span className="text-[11px] uppercase tracking-[0.1em] text-ink-muted">
-                  F · 2026-04
+                  {t.form.ref}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <Field id="name" label="Vor- und Nachname">
-                  <Input id="name" placeholder="Maja Brunner" required autoComplete="name" />
+                <Field id="name" label={t.form.nameLabel}>
+                  <Input
+                    id="name"
+                    placeholder={t.form.namePlaceholder}
+                    required
+                    autoComplete="name"
+                  />
                 </Field>
-                <Field id="year" label="Geburtsjahr (opt.)">
+                <Field id="year" label={t.form.yearLabel}>
                   <Input
                     id="year"
                     inputMode="numeric"
-                    placeholder="1989"
+                    placeholder={t.form.yearPlaceholder}
                   />
                 </Field>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <Field id="email" label="E-Mail">
+                <Field id="email" label={t.form.emailLabel}>
                   <Input
                     id="email"
                     type="email"
                     required
-                    placeholder="maja@example.ch"
+                    placeholder={t.form.emailPlaceholder}
                     autoComplete="email"
                   />
                 </Field>
-                <Field id="phone" label="Telefon (opt.)">
+                <Field id="phone" label={t.form.phoneLabel}>
                   <Input
                     id="phone"
                     type="tel"
@@ -177,59 +182,53 @@ export function Contact() {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <Field id="topic" label="Worum geht es?">
-                  <Select defaultValue="vers">
+                <Field id="topic" label={t.form.topicLabel}>
+                  <Select defaultValue={t.form.topicOptions[0].value}>
                     <SelectTrigger id="topic" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="vers">Versicherungs-Check</SelectItem>
-                      <SelectItem value="vorsorge">
-                        Säule 3a & Vorsorge
-                      </SelectItem>
-                      <SelectItem value="sparen">Sparen & Budget</SelectItem>
-                      <SelectItem value="etf">
-                        Vermögensaufbau / ETF
-                      </SelectItem>
-                      <SelectItem value="komplett">
-                        Komplette Finanzanalyse
-                      </SelectItem>
-                      <SelectItem value="other">Etwas Anderes</SelectItem>
+                      {t.form.topicOptions.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field id="when" label="Wunsch-Termin">
-                  <Select defaultValue="diese">
+                <Field id="when" label={t.form.whenLabel}>
+                  <Select defaultValue={t.form.whenOptions[0].value}>
                     <SelectTrigger id="when" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="diese">Diese Woche</SelectItem>
-                      <SelectItem value="naechste">Nächste Woche</SelectItem>
-                      <SelectItem value="24w">In den nächsten 2–4 Wochen</SelectItem>
-                      <SelectItem value="flex">Flexibel</SelectItem>
+                      {t.form.whenOptions.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </Field>
               </div>
 
-              <Field id="msg" label="Nachricht (opt.)">
+              <Field id="msg" label={t.form.msgLabel}>
                 <Textarea
                   id="msg"
-                  placeholder="Kurze Beschreibung Ihrer Situation, falls Sie möchten."
+                  placeholder={t.form.msgPlaceholder}
                   className="min-h-[88px]"
                 />
               </Field>
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
                 <span className="max-w-[32ch] text-[10.5px] uppercase leading-[1.6] tracking-[0.06em] text-ink-muted">
-                  Datenhaltung Schweiz · keine Weitergabe an Dritte
+                  {t.form.privacy}
                 </span>
                 <Button
                   type="submit"
                   className="rounded-none bg-ink px-5 py-3.5 text-[13.5px] text-bone hover:bg-green-deep"
                 >
-                  {sent ? "Vielen Dank, ich melde mich." : "Anfrage senden"}
+                  {sent ? t.form.sent : t.form.submit}
                   {!sent && (
                     <ArrowRight className="ml-2 h-3.5 w-3.5" strokeWidth={1.5} />
                   )}
