@@ -1,6 +1,90 @@
 import type { Dictionary } from "../types";
 
 export const es: Dictionary = {
+  booking: {
+    cardTitle: "Reservar cita",
+    cardRef: "CALENDARIO ONLINE",
+    formatStep: {
+      title: "¿Cómo desea reunirse?",
+      options: [
+        { value: "online", label: "Online", hint: "Videollamada, el enlace se enviará por correo electrónico" },
+        { value: "phone", label: "Teléfono", hint: "Amin le llamará a la hora acordada" },
+        { value: "office", label: "Presencial", hint: "En la oficina de Zollikofen" },
+      ],
+    },
+    dateStep: {
+      title: "Elegir fecha",
+      prev: "Mes anterior",
+      next: "Mes siguiente",
+      loading: "Cargando disponibilidad",
+      noSlots: "No hay citas disponibles este mes. Por favor, elija otro mes.",
+      timezoneNote: "Todas las horas en hora suiza (Europe/Zurich).",
+    },
+    timeStep: {
+      title: "Horas disponibles",
+      none: "No hay horas disponibles este día.",
+      durationNote: "Duración: {min} minutos",
+    },
+    detailsStep: {
+      title: "Sus datos",
+      nameLabel: "Nombre y apellido",
+      namePlaceholder: "Maja Brunner",
+      emailLabel: "Correo electrónico",
+      emailPlaceholder: "maja@example.ch",
+      phoneLabel: "Teléfono",
+      phonePlaceholder: "+41 79 123 45 67",
+      phoneRequiredNote: "Para una conversación telefónica necesitamos su número.",
+      yearLabel: "Año de nacimiento (opc.)",
+      yearPlaceholder: "1989",
+      topicLabel: "¿De qué se trata?",
+      topicOptions: [
+        { value: "vers", label: "Revisión de seguros" },
+        { value: "vorsorge", label: "Pilar 3a y previsión" },
+        { value: "sparen", label: "Ahorro y presupuesto" },
+        { value: "etf", label: "Crecimiento del patrimonio / ETF" },
+        { value: "analyse", label: "Análisis financiero completo" },
+        { value: "anderes", label: "Otro asunto" },
+      ],
+      messageLabel: "Mensaje (opc.)",
+      messagePlaceholder: "Una breve descripción de su situación, si lo desea.",
+      consentPre: "Acepto la ",
+      consentLink: "política de privacidad",
+      consentPost: ".",
+      privacy: "Datos almacenados en la UE, sin cesión a terceros.",
+    },
+    summary: {
+      formatLabel: "Formato",
+      dateLabel: "Fecha",
+      timeLabel: "Hora",
+      change: "Cambiar",
+    },
+    buttons: {
+      back: "Atrás",
+      next: "Continuar",
+      submit: "Reservar cita",
+      submitting: "Reservando",
+    },
+    confirmation: {
+      title: "Cita confirmada",
+      body: "Le hemos enviado una confirmación a {email}.",
+      referenceLabel: "Referencia",
+      onlineLine: "Encontrará el enlace de vídeo en el correo electrónico de confirmación.",
+      phoneLine: "Amin le llamará a la hora acordada al número indicado.",
+      officeLine: "Nos reuniremos en Bernstrasse 162, 3052 Zollikofen.",
+      addAnother: "Reservar otra cita",
+      manageNote: "Puede modificar o cancelar la cita a través del enlace del correo electrónico.",
+    },
+    errors: {
+      slotTaken: "Esta cita acaba de ser reservada. Por favor, elija otra hora.",
+      generic: "Algo ha salido mal. Por favor, inténtelo de nuevo.",
+      loadFailed: "No se pudo cargar la disponibilidad.",
+    },
+    formatLabels: {
+      online: "Videollamada online",
+      phone: "Teléfono",
+      office: "Presencial en Zollikofen",
+    },
+  },
   meta: {
     home: {
       title:

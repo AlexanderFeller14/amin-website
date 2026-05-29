@@ -1,6 +1,90 @@
 import type { Dictionary } from "../types";
 
 export const fr: Dictionary = {
+  booking: {
+    cardTitle: "Prendre rendez-vous",
+    cardRef: "CALENDRIER EN LIGNE",
+    formatStep: {
+      title: "Comment souhaitez-vous vous rencontrer ?",
+      options: [
+        { value: "online", label: "En ligne", hint: "Appel vidéo, le lien suit par e-mail" },
+        { value: "phone", label: "Téléphone", hint: "Amin vous appelle à l'heure convenue" },
+        { value: "office", label: "Sur place", hint: "Au bureau à Zollikofen" },
+      ],
+    },
+    dateStep: {
+      title: "Choisir une date",
+      prev: "Mois précédent",
+      next: "Mois suivant",
+      loading: "Chargement des disponibilités",
+      noSlots: "Aucun rendez-vous n'est disponible ce mois-ci. Veuillez choisir un autre mois.",
+      timezoneNote: "Toutes les heures en heure suisse (Europe/Zurich).",
+    },
+    timeStep: {
+      title: "Heures disponibles",
+      none: "Aucune heure n'est disponible ce jour-là.",
+      durationNote: "Durée : {min} minutes",
+    },
+    detailsStep: {
+      title: "Vos coordonnées",
+      nameLabel: "Prénom et nom",
+      namePlaceholder: "Maja Brunner",
+      emailLabel: "E-mail",
+      emailPlaceholder: "maja@example.ch",
+      phoneLabel: "Téléphone",
+      phonePlaceholder: "+41 79 123 45 67",
+      phoneRequiredNote: "Pour un entretien téléphonique, nous avons besoin de votre numéro.",
+      yearLabel: "Année de naissance (opt.)",
+      yearPlaceholder: "1989",
+      topicLabel: "De quoi s'agit-il ?",
+      topicOptions: [
+        { value: "vers", label: "Vérification des assurances" },
+        { value: "vorsorge", label: "Pilier 3a et prévoyance" },
+        { value: "sparen", label: "Épargne et budget" },
+        { value: "etf", label: "Constitution de patrimoine / ETF" },
+        { value: "analyse", label: "Analyse financière complète" },
+        { value: "anderes", label: "Autre chose" },
+      ],
+      messageLabel: "Message (opt.)",
+      messagePlaceholder: "Brève description de votre situation, si vous le souhaitez.",
+      consentPre: "J'accepte la ",
+      consentLink: "politique de confidentialité",
+      consentPost: ".",
+      privacy: "Données conservées dans l'UE, aucune transmission à des tiers.",
+    },
+    summary: {
+      formatLabel: "Format",
+      dateLabel: "Date",
+      timeLabel: "Heure",
+      change: "Modifier",
+    },
+    buttons: {
+      back: "Retour",
+      next: "Suivant",
+      submit: "Prendre rendez-vous",
+      submitting: "Réservation en cours",
+    },
+    confirmation: {
+      title: "Rendez-vous confirmé",
+      body: "Nous vous avons envoyé une confirmation à {email}.",
+      referenceLabel: "Référence",
+      onlineLine: "Vous trouverez le lien vidéo dans l'e-mail de confirmation.",
+      phoneLine: "Amin vous appelle à l'heure convenue au numéro indiqué.",
+      officeLine: "Nous nous rencontrons à la Bernstrasse 162, 3052 Zollikofen.",
+      addAnother: "Prendre un autre rendez-vous",
+      manageNote: "Vous pouvez modifier ou annuler le rendez-vous via le lien figurant dans l'e-mail.",
+    },
+    errors: {
+      slotTaken: "Ce rendez-vous vient d'être attribué. Veuillez choisir une autre heure.",
+      generic: "Une erreur s'est produite. Veuillez réessayer.",
+      loadFailed: "Les disponibilités n'ont pas pu être chargées.",
+    },
+    formatLabels: {
+      online: "Appel vidéo en ligne",
+      phone: "Téléphone",
+      office: "Sur place à Zollikofen",
+    },
+  },
   meta: {
     home: {
       title:

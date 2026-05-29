@@ -3,6 +3,12 @@ import type { NextRequest } from "next/server";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n/config";
 
 const COOKIE = "NEXT_LOCALE";
+const SESSION = "admin_session";
+const LOCALE_PREFIX = /^\/(de|en|fr|es)(?=\/|$)/;
+
+function stripLocale(pathname: string): string {
+  return pathname.replace(LOCALE_PREFIX, "") || "/";
+}
 
 // Pick the best locale from the cookie, then the Accept-Language header,
 // falling back to the default. Kept dependency-free on purpose.
@@ -34,6 +40,23 @@ function resolveLocale(request: NextRequest): Locale {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Optimistic admin gate. Real verification happens in the admin pages and
+  // route handlers; here we only do a fast cookie-presence redirect.
+  const stripped = stripLocale(pathname);
+  if (stripped === "/admin" || stripped.startsWith("/admin/")) {
+    const isLogin = stripped === "/admin/login" || stripped.startsWith("/admin/login/");
+    if (!isLogin && !request.cookies.get(SESSION)) {
+      const match = pathname.match(LOCALE_PREFIX);
+      const locale = match ? match[1] : defaultLocale;
+      const url = request.nextUrl.clone();
+      url.pathname = `/${locale}/admin/login`;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+    // Authenticated (or login page): if a locale prefix is missing, fall through
+    // to the locale logic below so /admin becomes /de/admin.
+  }
 
   const hasLocale = locales.some(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),

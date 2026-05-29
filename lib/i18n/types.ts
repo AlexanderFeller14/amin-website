@@ -124,6 +124,76 @@ export type Dictionary = {
     };
   };
 
+  booking: {
+    cardTitle: string;
+    cardRef: string;
+    formatStep: {
+      title: string;
+      options: { value: "online" | "phone" | "office"; label: string; hint: string }[];
+    };
+    dateStep: {
+      title: string;
+      prev: string;
+      next: string;
+      loading: string;
+      noSlots: string;
+      timezoneNote: string;
+    };
+    timeStep: {
+      title: string;
+      none: string;
+      durationNote: string; // contains {min}
+    };
+    detailsStep: {
+      title: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      phoneLabel: string;
+      phonePlaceholder: string;
+      phoneRequiredNote: string;
+      yearLabel: string;
+      yearPlaceholder: string;
+      topicLabel: string;
+      topicOptions: { value: string; label: string }[];
+      messageLabel: string;
+      messagePlaceholder: string;
+      consentPre: string;
+      consentLink: string;
+      consentPost: string;
+      privacy: string;
+    };
+    summary: {
+      formatLabel: string;
+      dateLabel: string;
+      timeLabel: string;
+      change: string;
+    };
+    buttons: {
+      back: string;
+      next: string;
+      submit: string;
+      submitting: string;
+    };
+    confirmation: {
+      title: string;
+      body: string; // contains {email}
+      referenceLabel: string;
+      onlineLine: string;
+      phoneLine: string;
+      officeLine: string;
+      addAnother: string;
+      manageNote: string;
+    };
+    errors: {
+      slotTaken: string;
+      generic: string;
+      loadFailed: string;
+    };
+    formatLabels: { online: string; phone: string; office: string };
+  };
+
   footer: {
     tagline: string;
     sublineItems: string[];
