@@ -1,6 +1,90 @@
 import type { Dictionary } from "../types";
 
 export const en: Dictionary = {
+  booking: {
+    cardTitle: "Book an appointment",
+    cardRef: "ONLINE CALENDAR",
+    formatStep: {
+      title: "How would you like to meet?",
+      options: [
+        { value: "online", label: "Online", hint: "Video call, link follows by email" },
+        { value: "phone", label: "Phone", hint: "Amin will call you at the agreed time" },
+        { value: "office", label: "In person", hint: "At the office in Zollikofen" },
+      ],
+    },
+    dateStep: {
+      title: "Choose a date",
+      prev: "Previous month",
+      next: "Next month",
+      loading: "Loading availability",
+      noSlots: "There are no appointments available this month. Please choose another month.",
+      timezoneNote: "All times in Swiss time (Europe/Zurich).",
+    },
+    timeStep: {
+      title: "Available times",
+      none: "There are no times available on this day.",
+      durationNote: "Duration: {min} minutes",
+    },
+    detailsStep: {
+      title: "Your details",
+      nameLabel: "First and last name",
+      namePlaceholder: "Maja Brunner",
+      emailLabel: "Email",
+      emailPlaceholder: "maja@example.ch",
+      phoneLabel: "Phone",
+      phonePlaceholder: "+41 79 123 45 67",
+      phoneRequiredNote: "For a phone call we need your number.",
+      yearLabel: "Year of birth (opt.)",
+      yearPlaceholder: "1989",
+      topicLabel: "What is it about?",
+      topicOptions: [
+        { value: "vers", label: "Insurance check" },
+        { value: "vorsorge", label: "Pillar 3a and pension provision" },
+        { value: "sparen", label: "Saving and budgeting" },
+        { value: "etf", label: "Wealth building / ETF" },
+        { value: "analyse", label: "Complete financial analysis" },
+        { value: "anderes", label: "Something else" },
+      ],
+      messageLabel: "Message (opt.)",
+      messagePlaceholder: "A short description of your situation, if you like.",
+      consentPre: "I accept the ",
+      consentLink: "privacy policy",
+      consentPost: ".",
+      privacy: "Data stored in the EU, not shared with third parties.",
+    },
+    summary: {
+      formatLabel: "Format",
+      dateLabel: "Date",
+      timeLabel: "Time",
+      change: "Change",
+    },
+    buttons: {
+      back: "Back",
+      next: "Next",
+      submit: "Book appointment",
+      submitting: "Booking",
+    },
+    confirmation: {
+      title: "Appointment confirmed",
+      body: "We have sent you a confirmation to {email}.",
+      referenceLabel: "Reference",
+      onlineLine: "You will find the video link in the confirmation email.",
+      phoneLine: "Amin will call you at the agreed time on the number you provided.",
+      officeLine: "We will meet at Bernstrasse 162, 3052 Zollikofen.",
+      addAnother: "Book another appointment",
+      manageNote: "You can change or cancel the appointment via the link in the email.",
+    },
+    errors: {
+      slotTaken: "This slot has just been taken. Please choose another time.",
+      generic: "Something went wrong. Please try again.",
+      loadFailed: "Availability could not be loaded.",
+    },
+    formatLabels: {
+      online: "Online video call",
+      phone: "Phone",
+      office: "In person in Zollikofen",
+    },
+  },
   meta: {
     home: {
       title:

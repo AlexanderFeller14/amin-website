@@ -1,6 +1,90 @@
 import type { Dictionary } from "../types";
 
 export const de: Dictionary = {
+  booking: {
+    cardTitle: "Termin buchen",
+    cardRef: "ONLINE-KALENDER",
+    formatStep: {
+      title: "Wie möchten Sie sich treffen?",
+      options: [
+        { value: "online", label: "Online", hint: "Videocall, Link folgt per E-Mail" },
+        { value: "phone", label: "Telefon", hint: "Amin ruft Sie zur vereinbarten Zeit an" },
+        { value: "office", label: "Vor Ort", hint: "Im Büro in Zollikofen" },
+      ],
+    },
+    dateStep: {
+      title: "Datum wählen",
+      prev: "Vorheriger Monat",
+      next: "Nächster Monat",
+      loading: "Verfügbarkeiten werden geladen",
+      noSlots: "In diesem Monat sind keine Termine frei. Bitte wählen Sie einen anderen Monat.",
+      timezoneNote: "Alle Zeiten in Schweizer Zeit (Europe/Zurich).",
+    },
+    timeStep: {
+      title: "Freie Zeiten",
+      none: "An diesem Tag sind keine Zeiten frei.",
+      durationNote: "Dauer: {min} Minuten",
+    },
+    detailsStep: {
+      title: "Ihre Angaben",
+      nameLabel: "Vor- und Nachname",
+      namePlaceholder: "Maja Brunner",
+      emailLabel: "E-Mail",
+      emailPlaceholder: "maja@example.ch",
+      phoneLabel: "Telefon",
+      phonePlaceholder: "+41 79 123 45 67",
+      phoneRequiredNote: "Für ein Telefongespräch benötigen wir Ihre Nummer.",
+      yearLabel: "Geburtsjahr (opt.)",
+      yearPlaceholder: "1989",
+      topicLabel: "Worum geht es?",
+      topicOptions: [
+        { value: "vers", label: "Versicherungs-Check" },
+        { value: "vorsorge", label: "Säule 3a und Vorsorge" },
+        { value: "sparen", label: "Sparen und Budget" },
+        { value: "etf", label: "Vermögensaufbau / ETF" },
+        { value: "analyse", label: "Komplette Finanzanalyse" },
+        { value: "anderes", label: "Etwas Anderes" },
+      ],
+      messageLabel: "Nachricht (opt.)",
+      messagePlaceholder: "Kurze Beschreibung Ihrer Situation, falls Sie möchten.",
+      consentPre: "Ich akzeptiere die ",
+      consentLink: "Datenschutzerklärung",
+      consentPost: ".",
+      privacy: "Datenhaltung in der EU, keine Weitergabe an Dritte.",
+    },
+    summary: {
+      formatLabel: "Format",
+      dateLabel: "Datum",
+      timeLabel: "Zeit",
+      change: "Ändern",
+    },
+    buttons: {
+      back: "Zurück",
+      next: "Weiter",
+      submit: "Termin buchen",
+      submitting: "Wird gebucht",
+    },
+    confirmation: {
+      title: "Termin bestätigt",
+      body: "Wir haben Ihnen eine Bestätigung an {email} geschickt.",
+      referenceLabel: "Referenz",
+      onlineLine: "Den Videolink finden Sie in der Bestätigungs-E-Mail.",
+      phoneLine: "Amin ruft Sie zur vereinbarten Zeit auf der angegebenen Nummer an.",
+      officeLine: "Wir treffen uns an der Bernstrasse 162, 3052 Zollikofen.",
+      addAnother: "Weiteren Termin buchen",
+      manageNote: "Sie können den Termin über den Link in der E-Mail ändern oder absagen.",
+    },
+    errors: {
+      slotTaken: "Dieser Termin wurde gerade vergeben. Bitte wählen Sie eine andere Zeit.",
+      generic: "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      loadFailed: "Verfügbarkeiten konnten nicht geladen werden.",
+    },
+    formatLabels: {
+      online: "Online-Videocall",
+      phone: "Telefon",
+      office: "Vor Ort in Zollikofen",
+    },
+  },
   meta: {
     home: {
       title:

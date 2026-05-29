@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local email preview outbox (dev only, no RESEND_API_KEY)
+/.email-outbox/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
