@@ -28,7 +28,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <Services t={dict.services} />
         <Process t={dict.process} />
         <Benefits t={dict.benefits} />
-        <Testimonials t={dict.testimonials} />
+        <Testimonials locale={lang} />
         <Faq t={dict.faq} />
         <Contact t={dict.contact} booking={dict.booking} locale={lang} />
       </main>
