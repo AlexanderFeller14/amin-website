@@ -14,8 +14,9 @@ import {
   deleteBlockedPeriod,
   upsertSettings,
 } from "@/lib/admin/queries";
-import { syncBookingCancelled } from "@/lib/calendar";
-import { sendCancellationEmail } from "@/lib/email/send";
+import { acceptBooking, rejectBooking, setBookingCalendar } from "@/lib/booking/queries";
+import { syncBookingCancelled, syncBookingCreated } from "@/lib/calendar";
+import { sendCancellationEmail, sendConfirmationEmail, sendRejectionEmail } from "@/lib/email/send";
 
 async function guard() {
   if (!(await adminUserIdOrNull())) redirect("/de/admin/login");
@@ -37,6 +38,56 @@ export async function cancelBookingAction(formData: FormData) {
         await sendCancellationEmail(booking);
       } catch (err) {
         console.error("[admin] cancellation email failed", err);
+      }
+    }
+  }
+  revalidatePath("/de/admin/termine");
+  revalidatePath("/de/admin");
+}
+
+export async function acceptBookingAction(formData: FormData) {
+  await guard();
+  const id = String(formData.get("id") ?? "");
+  if (id) {
+    const booking = await acceptBooking(id);
+    if (booking) {
+      let confirmed = booking;
+      // Now that it is confirmed, create the calendar event (+ meeting link).
+      try {
+        const cal = await syncBookingCreated(booking);
+        if (cal) {
+          await setBookingCalendar(booking.id, cal);
+          confirmed = {
+            ...booking,
+            calendarProvider: cal.provider,
+            calendarEventId: cal.eventId,
+            onlineMeetingUrl: cal.meetUrl,
+          };
+        }
+      } catch (err) {
+        console.error("[admin] calendar sync on accept failed", err);
+      }
+      try {
+        await sendConfirmationEmail(confirmed);
+      } catch (err) {
+        console.error("[admin] confirmation email failed", err);
+      }
+    }
+  }
+  revalidatePath("/de/admin/termine");
+  revalidatePath("/de/admin");
+}
+
+export async function rejectBookingAction(formData: FormData) {
+  await guard();
+  const id = String(formData.get("id") ?? "");
+  if (id) {
+    const booking = await rejectBooking(id);
+    if (booking) {
+      try {
+        await sendRejectionEmail(booking);
+      } catch (err) {
+        console.error("[admin] rejection email failed", err);
       }
     }
   }

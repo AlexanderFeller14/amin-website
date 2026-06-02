@@ -5,10 +5,12 @@ import { Resend } from "resend";
 import type { Booking } from "@/lib/db/schema";
 import { bookingIcs } from "./ics";
 import {
-  adminNotificationEmail,
+  adminRequestEmail,
   cancellationEmail,
   confirmationEmail,
   reminderEmail,
+  rejectionEmail,
+  requestReceivedEmail,
 } from "./templates";
 
 export type Attachment = { filename: string; content: string | Buffer; contentType?: string };
@@ -33,6 +35,10 @@ export function appUrl(): string {
 
 function manageUrlFor(booking: Booking): string {
   return `${appUrl()}/${booking.locale}/termin/verwalten?token=${encodeURIComponent(booking.manageToken)}`;
+}
+
+function bookUrlFor(booking: Booking): string {
+  return `${appUrl()}/${booking.locale}/termin`;
 }
 
 export async function sendEmail(opts: {
@@ -71,11 +77,28 @@ export async function sendEmail(opts: {
   if (error) throw new Error(`Resend error: ${JSON.stringify(error)}`);
 }
 
-/** Confirmation to the client (with .ics) plus the internal notification. */
-export async function sendBookingEmails(
+/** On request: "request received" to the client and "new request" to the admin. */
+export async function sendRequestEmails(
   booking: Booking,
   opts: { notificationEmail?: string | null } = {},
 ): Promise<void> {
+  const req = requestReceivedEmail(booking, manageUrlFor(booking));
+  await sendEmail({ to: booking.email, subject: req.subject, html: req.html, text: req.text });
+
+  if (opts.notificationEmail) {
+    const adm = adminRequestEmail(booking, `${appUrl()}/de/admin/termine`);
+    await sendEmail({
+      to: opts.notificationEmail,
+      subject: adm.subject,
+      html: adm.html,
+      text: adm.text,
+      replyTo: booking.email,
+    });
+  }
+}
+
+/** On accept: the confirmation (with .ics + meeting link) to the client. */
+export async function sendConfirmationEmail(booking: Booking): Promise<void> {
   const conf = confirmationEmail(booking, manageUrlFor(booking));
   const ics = bookingIcs(booking, { method: "PUBLISH", organizer: fromEmailBare() });
   await sendEmail({
@@ -85,17 +108,12 @@ export async function sendBookingEmails(
     text: conf.text,
     attachments: [{ filename: "termin.ics", content: Buffer.from(ics, "utf8"), contentType: "text/calendar" }],
   });
+}
 
-  if (opts.notificationEmail) {
-    const adm = adminNotificationEmail(booking);
-    await sendEmail({
-      to: opts.notificationEmail,
-      subject: adm.subject,
-      html: adm.html,
-      text: adm.text,
-      replyTo: booking.email,
-    });
-  }
+/** On reject: a friendly decline to the client. */
+export async function sendRejectionEmail(booking: Booking): Promise<void> {
+  const mail = rejectionEmail(booking, bookUrlFor(booking));
+  await sendEmail({ to: booking.email, subject: mail.subject, html: mail.html, text: mail.text });
 }
 
 export async function sendReminderEmail(booking: Booking): Promise<void> {
