@@ -14,7 +14,10 @@ export async function POST(req: NextRequest) {
   }
   const booking = await getBookingByManageToken(body.token);
   if (!booking) return Response.json({ error: "not_found" }, { status: 404 });
-  if (booking.status !== "confirmed") return Response.json({ ok: true, status: "cancelled" });
+  // Allow withdrawing a still-pending request as well as cancelling a confirmed one.
+  if (booking.status !== "pending" && booking.status !== "confirmed") {
+    return Response.json({ ok: true, status: "cancelled" });
+  }
 
   const cancelled = await cancelBooking(booking.id);
   if (cancelled) {

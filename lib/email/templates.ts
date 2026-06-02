@@ -5,11 +5,14 @@ import { emailStrings } from "./strings";
 
 export type BuiltEmail = { subject: string; html: string; text: string };
 
-const TITLES: Record<Locale, { confirmed: string; reminder: string; cancelled: string; admin: string }> = {
-  de: { confirmed: "Termin bestätigt", reminder: "Erinnerung", cancelled: "Termin storniert", admin: "Neue Buchung" },
-  en: { confirmed: "Appointment confirmed", reminder: "Reminder", cancelled: "Appointment cancelled", admin: "New booking" },
-  fr: { confirmed: "Rendez-vous confirmé", reminder: "Rappel", cancelled: "Rendez-vous annulé", admin: "Nouvelle réservation" },
-  es: { confirmed: "Cita confirmada", reminder: "Recordatorio", cancelled: "Cita cancelada", admin: "Nueva reserva" },
+const TITLES: Record<
+  Locale,
+  { confirmed: string; request: string; reminder: string; cancelled: string; rejected: string }
+> = {
+  de: { confirmed: "Termin bestätigt", request: "Anfrage erhalten", reminder: "Erinnerung", cancelled: "Termin storniert", rejected: "Termin nicht möglich" },
+  en: { confirmed: "Appointment confirmed", request: "Request received", reminder: "Reminder", cancelled: "Appointment cancelled", rejected: "Appointment not possible" },
+  fr: { confirmed: "Rendez-vous confirmé", request: "Demande reçue", reminder: "Rappel", cancelled: "Rendez-vous annulé", rejected: "Rendez-vous impossible" },
+  es: { confirmed: "Cita confirmada", request: "Solicitud recibida", reminder: "Recordatorio", cancelled: "Cita cancelada", rejected: "Cita no posible" },
 };
 
 function titles(locale: string) {
@@ -98,8 +101,40 @@ export function cancellationEmail(b: Booking): BuiltEmail {
   return { subject: s.cancelSubject(b.reference), html: layout(titles(b.locale).cancelled, inner), text };
 }
 
-/** Internal notification to the advisor (always German). */
-export function adminNotificationEmail(b: Booking): BuiltEmail {
+/** Sent to the client right after they submit a request (still pending). */
+export function requestReceivedEmail(b: Booking, manageUrl: string): BuiltEmail {
+  const s = emailStrings(b.locale);
+  const when = formatWhen(b.startsAt, b.locale);
+  const inner = `
+    <p style="margin:0 0 14px">${s.greeting(b.name)}</p>
+    <p style="margin:0 0 16px">${s.requestIntro}</p>
+    ${detail(s.whenLabel, when)}
+    ${detail(s.formatLabel, s.formatPlain(b.format))}
+    ${detail(s.refLabel, b.reference)}
+    <p style="margin:14px 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#766F5C">${s.tzNote}</p>
+    <p style="margin:18px 0 18px">${button(manageUrl, s.withdrawCta)}</p>
+    <p style="margin:0;color:#766F5C">${s.signoff}</p>`;
+  const text = `${s.greeting(b.name)}\n${s.requestIntro}\n\n${s.whenLabel}: ${when}\n${s.formatLabel}: ${s.formatPlain(b.format)}\n${s.refLabel}: ${b.reference}\n\n${s.withdrawCta}: ${manageUrl}\n\n${s.signoff}`;
+  return { subject: s.requestSubject(b.reference), html: layout(titles(b.locale).request, inner), text };
+}
+
+/** Sent to the client when the advisor rejects their request. */
+export function rejectionEmail(b: Booking, bookUrl: string): BuiltEmail {
+  const s = emailStrings(b.locale);
+  const when = formatWhen(b.startsAt, b.locale);
+  const inner = `
+    <p style="margin:0 0 14px">${s.greeting(b.name)}</p>
+    <p style="margin:0 0 16px">${s.rejectedIntro}</p>
+    ${detail(s.whenLabel, when)}
+    ${detail(s.refLabel, b.reference)}
+    <p style="margin:18px 0 18px">${button(bookUrl, s.bookNewCta)}</p>
+    <p style="margin:0;color:#766F5C">${s.signoff}</p>`;
+  const text = `${s.greeting(b.name)}\n${s.rejectedIntro}\n\n${s.whenLabel}: ${when}\n${s.refLabel}: ${b.reference}\n\n${s.bookNewCta}: ${bookUrl}\n\n${s.signoff}`;
+  return { subject: s.rejectSubject(b.reference), html: layout(titles(b.locale).rejected, inner), text };
+}
+
+/** Internal notification to the advisor about a new pending request (always German). */
+export function adminRequestEmail(b: Booking, adminUrl: string): BuiltEmail {
   const when = formatWhen(b.startsAt, "de");
   const rows = [
     detail("Name", b.name),
@@ -112,6 +147,10 @@ export function adminNotificationEmail(b: Booking): BuiltEmail {
     b.message ? detail("Nachricht", b.message) : "",
     detail("Referenz", b.reference),
   ].join("");
-  const text = `Neue Buchung ${b.reference}\n${b.name} · ${b.email}${b.phone ? " · " + b.phone : ""}\n${when} · ${b.format}`;
-  return { subject: `Neue Buchung ${b.reference} (${b.format})`, html: layout(titles("de").admin, rows), text };
+  const inner = `
+    <p style="margin:0 0 14px">Eine neue Terminanfrage ist eingegangen. Bitte im Admin annehmen oder ablehnen.</p>
+    ${rows}
+    <p style="margin:18px 0 0">${button(adminUrl, "Im Admin öffnen")}</p>`;
+  const text = `Neue Terminanfrage ${b.reference}\n${b.name} · ${b.email}${b.phone ? " · " + b.phone : ""}\n${when} · ${b.format}\n\nAdmin: ${adminUrl}`;
+  return { subject: `Neue Anfrage ${b.reference} (${b.format})`, html: layout("Neue Terminanfrage", inner), text };
 }

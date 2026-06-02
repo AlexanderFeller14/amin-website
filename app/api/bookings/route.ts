@@ -6,12 +6,11 @@ import {
   getDbBusy,
   getRules,
   getSettings,
-  setBookingCalendar,
 } from "@/lib/booking/queries";
-import { getCalendarBusy, syncBookingCreated } from "@/lib/calendar";
+import { getCalendarBusy } from "@/lib/calendar";
 import { isSlotBookable } from "@/lib/booking/slots";
 import { bookingReference, manageToken } from "@/lib/booking/ids";
-import { sendBookingEmails } from "@/lib/email/send";
+import { sendRequestEmails } from "@/lib/email/send";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -90,26 +89,12 @@ export async function POST(request: NextRequest) {
       throw err;
     }
 
-    // Calendar + email are best-effort; the booking is already persisted.
+    // No calendar event yet: the advisor must accept the request first. Send the
+    // "request received" mail to the client and a "new request" mail to the admin.
     try {
-      const cal = await syncBookingCreated(booking);
-      if (cal) {
-        await setBookingCalendar(booking.id, cal);
-        booking = {
-          ...booking,
-          calendarProvider: cal.provider,
-          calendarEventId: cal.eventId,
-          onlineMeetingUrl: cal.meetUrl,
-        };
-      }
+      await sendRequestEmails(booking, { notificationEmail: settings.notificationEmail });
     } catch (err) {
-      console.error("[bookings] calendar sync failed", err);
-    }
-
-    try {
-      await sendBookingEmails(booking, { notificationEmail: settings.notificationEmail });
-    } catch (err) {
-      console.error("[bookings] email failed", err);
+      console.error("[bookings] request email failed", err);
     }
 
     return Response.json(

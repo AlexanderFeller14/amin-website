@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   availabilityRules,
@@ -12,6 +12,16 @@ import { DEFAULT_SETTINGS } from "@/lib/booking/config";
 import type { MeetingFormat } from "@/lib/booking/types";
 
 // ── Bookings ────────────────────────────────────────────────────────────────
+
+/** Pending requests awaiting the advisor's accept/reject decision. */
+export async function getPendingBookings(): Promise<Booking[]> {
+  return db
+    .select()
+    .from(bookings)
+    .where(eq(bookings.status, "pending"))
+    .orderBy(asc(bookings.startsAt));
+}
+
 export async function getUpcomingBookings(): Promise<Booking[]> {
   return db
     .select()
@@ -24,7 +34,7 @@ export async function getPastBookings(limit = 50): Promise<Booking[]> {
   return db
     .select()
     .from(bookings)
-    .where(or(lt(bookings.startsAt, new Date()), eq(bookings.status, "cancelled")))
+    .where(or(lt(bookings.startsAt, new Date()), inArray(bookings.status, ["cancelled", "rejected"])))
     .orderBy(desc(bookings.startsAt))
     .limit(limit);
 }

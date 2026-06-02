@@ -48,7 +48,7 @@ export default async function ManagePage({
                   token={token ?? ""}
                   whenText={whenText}
                   reference={booking.reference}
-                  initialCancelled={booking.status !== "confirmed"}
+                  initialCancelled={booking.status !== "pending" && booking.status !== "confirmed"}
                   strings={s}
                   bookNewHref={`/${lang}/termin`}
                 />

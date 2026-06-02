@@ -21,7 +21,7 @@ import {
 import type { MeetingFormat } from "@/lib/booking/types";
 
 export const meetingFormat = pgEnum("meeting_format", ["online", "phone", "office"]);
-export const bookingStatus = pgEnum("booking_status", ["confirmed", "cancelled"]);
+export const bookingStatus = pgEnum("booking_status", ["pending", "confirmed", "rejected", "cancelled"]);
 export const calendarProvider = pgEnum("calendar_provider", ["google", "microsoft"]);
 
 /** Single-row table (id = 1) holding tunable scheduling settings. */
@@ -83,7 +83,7 @@ export const bookings = pgTable(
     message: text("message"),
     locale: text("locale").notNull(),
 
-    status: bookingStatus("status").notNull().default("confirmed"),
+    status: bookingStatus("status").notNull(),
     /** Opaque token used for the public cancel/reschedule link (no login). */
     manageToken: text("manage_token").notNull().unique(),
 

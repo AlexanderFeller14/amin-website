@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gt, isNull, lt, lte, asc } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, lte, asc } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -61,12 +61,16 @@ export async function getRules(): Promise<AvailabilityRule[]> {
   }));
 }
 
-/** Busy intervals from confirmed bookings and blocked periods overlapping [from, to). */
+// Pending and confirmed bookings both occupy the slot (a pending request
+// reserves the time until the advisor accepts or rejects it).
+const BLOCKING_STATUSES = ["pending", "confirmed"] as const;
+
+/** Busy intervals from pending/confirmed bookings and blocked periods overlapping [from, to). */
 export async function getDbBusy(from: Date, to: Date): Promise<BusyInterval[]> {
   const bks = await db
     .select({ start: bookings.startsAt, end: bookings.endsAt })
     .from(bookings)
-    .where(and(eq(bookings.status, "confirmed"), lt(bookings.startsAt, to), gt(bookings.endsAt, from)));
+    .where(and(inArray(bookings.status, [...BLOCKING_STATUSES]), lt(bookings.startsAt, to), gt(bookings.endsAt, from)));
 
   const blk = await db
     .select({ start: blockedPeriods.startsAt, end: blockedPeriods.endsAt })
@@ -89,7 +93,7 @@ export class BookingConflictError extends Error {
  * concurrent requests can never both win the same slot (no exclusion constraint
  * needed for a single-advisor calendar).
  */
-export async function createBooking(values: NewBooking): Promise<Booking> {
+export async function createBooking(values: Omit<NewBooking, "status">): Promise<Booking> {
   return await db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(4242)`);
     const clash = await tx
@@ -97,16 +101,37 @@ export async function createBooking(values: NewBooking): Promise<Booking> {
       .from(bookings)
       .where(
         and(
-          eq(bookings.status, "confirmed"),
+          inArray(bookings.status, [...BLOCKING_STATUSES]),
           lt(bookings.startsAt, values.endsAt as Date),
           gt(bookings.endsAt, values.startsAt as Date),
         ),
       )
       .limit(1);
     if (clash.length > 0) throw new BookingConflictError();
-    const [row] = await tx.insert(bookings).values(values).returning();
+    // New bookings start as a pending request the advisor must accept.
+    const [row] = await tx.insert(bookings).values({ ...values, status: "pending" }).returning();
     return row;
   });
+}
+
+/** Accepts a pending booking (-> confirmed). Returns the row, or null if not pending. */
+export async function acceptBooking(id: string): Promise<Booking | null> {
+  const [row] = await db
+    .update(bookings)
+    .set({ status: "confirmed", updatedAt: new Date() })
+    .where(and(eq(bookings.id, id), eq(bookings.status, "pending")))
+    .returning();
+  return row ?? null;
+}
+
+/** Rejects a pending booking (-> rejected). Returns the row, or null if not pending. */
+export async function rejectBooking(id: string): Promise<Booking | null> {
+  const [row] = await db
+    .update(bookings)
+    .set({ status: "rejected", cancelledAt: new Date(), updatedAt: new Date() })
+    .where(and(eq(bookings.id, id), eq(bookings.status, "pending")))
+    .returning();
+  return row ?? null;
 }
 
 export async function getBookingByManageToken(token: string): Promise<Booking | null> {
@@ -136,12 +161,12 @@ export async function markReminderSent(id: string): Promise<void> {
   await db.update(bookings).set({ reminderSentAt: new Date() }).where(eq(bookings.id, id));
 }
 
-/** Cancels a booking by id if still confirmed; returns the row for follow-up. */
+/** Cancels a pending or confirmed booking; returns the row for follow-up. */
 export async function cancelBooking(id: string): Promise<Booking | null> {
   const [row] = await db
     .update(bookings)
     .set({ status: "cancelled", cancelledAt: new Date(), updatedAt: new Date() })
-    .where(and(eq(bookings.id, id), eq(bookings.status, "confirmed")))
+    .where(and(eq(bookings.id, id), inArray(bookings.status, [...BLOCKING_STATUSES])))
     .returning();
   return row ?? null;
 }

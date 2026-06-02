@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/dal";
-import { getUpcomingBookings } from "@/lib/admin/queries";
+import { getPendingBookings, getUpcomingBookings } from "@/lib/admin/queries";
 import { fmtDateTime } from "@/lib/admin/format";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +9,9 @@ const FMT: Record<string, string> = { online: "Online", phone: "Telefon", office
 
 export default async function AdminDashboardPage() {
   await requireAdmin("de");
-  const upcoming = await getUpcomingBookings();
+  const [pending, upcoming] = await Promise.all([getPendingBookings(), getUpcomingBookings()]);
   const links = [
-    { href: "/de/admin/termine", label: "Termine", hint: `${upcoming.length} kommende` },
+    { href: "/de/admin/termine", label: "Termine", hint: `${pending.length} offen · ${upcoming.length} bestätigt` },
     { href: "/de/admin/verfuegbarkeit", label: "Verfügbarkeit", hint: "Arbeitszeiten & Sperren" },
     { href: "/de/admin/einstellungen", label: "Einstellungen", hint: "Dauer, Puffer, Vorlauf" },
     { href: "/de/admin/kalender", label: "Kalender", hint: "Google & Outlook" },
