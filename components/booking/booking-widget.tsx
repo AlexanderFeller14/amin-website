@@ -456,7 +456,9 @@ export function BookingWidget({ t, locale }: { t: T; locale: Locale }) {
           <Field id="bk-topic" label={t.detailsStep.topicLabel}>
             <Select value={form.topic} onValueChange={(v) => setForm((f) => ({ ...f, topic: String(v) }))}>
               <SelectTrigger id="bk-topic" className="w-full">
-                <SelectValue />
+                <SelectValue>
+                  {(value) => t.detailsStep.topicOptions.find((o) => o.value === value)?.label ?? ""}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {t.detailsStep.topicOptions.map((opt) => (
@@ -495,10 +497,7 @@ export function BookingWidget({ t, locale }: { t: T; locale: Locale }) {
             </span>
           </label>
 
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="max-w-[32ch] text-[10.5px] uppercase leading-[1.6] tracking-[0.06em] text-ink-muted">
-              {t.detailsStep.privacy}
-            </span>
+          <div className="flex flex-wrap items-center justify-end gap-4">
             <PrimaryBtn type="submit" disabled={!detailsValid || submitting}>
               {submitting ? t.buttons.submitting : t.buttons.submit}
               {!submitting && <ArrowRight className="ml-2 h-3.5 w-3.5" strokeWidth={1.5} />}
