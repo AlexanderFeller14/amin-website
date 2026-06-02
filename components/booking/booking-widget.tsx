@@ -110,7 +110,8 @@ export function BookingWidget({ t, locale }: { t: T; locale: Locale }) {
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (step !== "schedule") return;
+    // Prefetch on mount + on month change (not gated on the step) so the
+    // calendar is already filled by the time the client reaches it.
     const from = `${view.year}-${pad(view.month + 1)}-01`;
     const last = new Date(Date.UTC(view.year, view.month + 1, 0)).getUTCDate();
     const to = `${view.year}-${pad(view.month + 1)}-${pad(last)}`;
@@ -138,7 +139,7 @@ export function BookingWidget({ t, locale }: { t: T; locale: Locale }) {
     return () => {
       active = false;
     };
-  }, [step, view.year, view.month, reloadKey]);
+  }, [view.year, view.month, reloadKey]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   function chooseFormat(f: MeetingFormat) {
@@ -301,16 +302,18 @@ export function BookingWidget({ t, locale }: { t: T; locale: Locale }) {
                     <button
                       key={i}
                       type="button"
-                      disabled={!has || loading}
+                      disabled={loading || !has}
                       onClick={() => chooseDay(dateKey)}
                       aria-pressed={isSelected}
                       className={[
                         "aspect-square text-[13px] tabular-nums transition-colors",
                         isSelected
                           ? "bg-ink text-bone"
-                          : has
-                            ? "text-ink hover:bg-ink/[.06]"
-                            : "cursor-default text-ink-muted-2/40",
+                          : loading
+                            ? "animate-pulse cursor-default text-ink-muted-2/50"
+                            : has
+                              ? "text-ink hover:bg-ink/[.06]"
+                              : "cursor-default text-ink-muted-2/40",
                       ].join(" ")}
                     >
                       {day}
